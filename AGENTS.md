@@ -1,10 +1,14 @@
 # AGENTS.md
 
-This file provides guidance to WARP (warp.dev) when working with code in this repository.
+Repository-wide guidance for coding agents, including Linear, Codex, Claude Code, and WARP. Read this file before making changes and preserve the conventions of the package you edit.
 
 ## Overview
 
-pnpm + Turborepo monorepo with a single NestJS API app (`apps/api`), shared packages (`packages/`), and shared tooling (`tooling/`).
+Telegram Mini App template built as a TypeScript pnpm + Turborepo monorepo. It contains a Vue client, a NestJS API, shared database and API packages, and development tooling. Read each package's `package.json` before choosing commands; not every package implements every Turbo task.
+
+- `apps/mini-app` (`tma`) — Vue 3 + Vite Telegram Mini App with Vue Router, TanStack Vue Query, Telegram SDK, and TON Connect
+- `packages/api` (`@pkg/api`) — API contracts, fetcher configuration, and Orval SDK generation
+- `packages/madevs` (`@repo/madevs`) — experimental Telegram development helper using ngrok
 
 - `apps/api` — NestJS REST API (PostgreSQL via Prisma, Redis caching, Swagger docs at `/api`)
 - `packages/db` — Prisma client + auto-generated Zod schemas (via `prisma-zod-generator`)
@@ -36,7 +40,7 @@ pnpm db:deploy        # prisma migrate deploy (apply pending migrations in prod)
 **Run a single test file** (from `apps/api`):
 
 ```bash
-pnpm --filter api test -- --reporter=verbose path/to/file.test.ts
+pnpm --filter api exec vitest run path/to/file.test.ts --reporter=verbose
 # or using vitest directly:
 pnpm --filter api exec vitest run src/user/user.service.spec.ts
 ```
@@ -119,3 +123,21 @@ Commits are linted by commitlint (conventional commits). Subject must be lowerca
 `config` | `feat` | `fix` | `chore` | `docs` | `refactor` | `test` | `perf` | `ci` | `build` | `revert`
 
 Pre-commit hook runs `lint-staged` (prettier on staged `*.{js,ts,vue,css,md,json}` files).
+
+## Agent quick start and verification
+
+- Use the package manager pinned in root `package.json`, currently `pnpm@12.15.0`. The mini-app deployment workflow uses Node.js 22; this is a verified CI choice, not a repository-wide engines declaration.
+- Install with `pnpm install --frozen-lockfile`. Do not change the lockfile or switch package managers unless dependency changes are part of the request.
+- Read `README.md`, `.env.example`, and the target package scripts before starting services. Use development-only credentials and never commit `.env` files or secrets. Ask for missing credentials rather than inventing them.
+- The README starts PostgreSQL and the payment service with `docker compose up postgres ton-payment-api --detach`. Check service configuration and required variables before running it; do not run deployment commands just to verify a documentation change.
+- Use `pnpm dev` for workspace development, `pnpm --filter api dev` for the API, or `pnpm --filter tma dev` for the mini app. The experimental Telegram helper is `pnpm start:tg-dev`.
+- For API tests, use `pnpm --filter api exec vitest run` for a finite run. The package's `test` script is plain `vitest`, so select run mode explicitly in noninteractive verification.
+- For frontend changes, `pnpm --filter tma type-check` checks types and `pnpm --filter tma build-only` matches the build command used by `.github/workflows/gh-page.yml`. The package's full `build` also runs type checking.
+- Root `pnpm build` runs Turbo builds and then `pnpm format`, which rewrites files. API lint also uses `--fix`. Review resulting diffs and avoid unrelated formatting changes.
+- Keep Prisma models as the source of truth and regenerate derived schemas and SDK outputs using their scripts. Do not hand-edit generated output.
+- Run database migration commands only against an intended development database. Do not reset data, deploy migrations, or expose tunnels as an incidental verification step.
+- Before opening a pull request, review the diff for unrelated changes and secrets. Report the commands actually run, their results, and any checks blocked by services or credentials. Do not claim checks passed when they were not executed.
+
+## Keeping this guide current
+
+Update this file when package boundaries, setup requirements, or working commands change. Prefer package manifests, source configuration, and CI workflows over stale prose when they disagree. Preserve the backend architecture guidance above unless the implementation changes.
