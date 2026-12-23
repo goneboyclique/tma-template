@@ -19,7 +19,7 @@
   "devDependencies": {
     "@types/node": "^24.12.4",
     "dotenv": "^17.4.2",
-    "orval": "^8.11.0",
+    "orval": "^8.55.0",
     "ts-node": "^10.9.2"
   },
   "peerDependencies": {

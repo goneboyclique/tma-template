@@ -43,9 +43,7 @@ export function usePayment() {
     trackingPaymentId = paymentId;
 
     const socket = io(
-      import.meta.env.DEV
-        ? PAYMENT_API_URL
-        : `${PAYMENT_API_URL}/ton-payment`,
+      import.meta.env.DEV ? PAYMENT_API_URL : `${PAYMENT_API_URL}/ton-payment`,
       {
         path: import.meta.env.DEV
           ? `${import.meta.env.BASE_URL}/socket.io`

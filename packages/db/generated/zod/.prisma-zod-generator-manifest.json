@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "generatorVersion": "1.0.0",
-  "generatedAt": "2026-11-24T12:18:55.394Z",
-  "outputPath": "C:\\Users\\user\\Code\\tma-template\\packages\\db\\generated\\zod",
+  "generatedAt": "2026-12-23T11:06:15.052Z",
+  "outputPath": "/Users/goneboy/code/goneboyclique/tma-template/packages/db/generated/zod",
   "files": ["schemas.ts"],
   "directories": [],
   "singleFileMode": true,
